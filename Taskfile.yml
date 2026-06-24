@@ -1,0 +1,49 @@
+version: "3"
+
+dotenv: [".env"]
+
+
+
+tasks:
+  ping-server:
+    desc: Send a JSON-RPC ping to the MCP server and print the response
+    cmd: |
+      curl -s -X POST "http://localhost:3001/mcp" \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json, text/event-stream" \
+        -d '{"jsonrpc":"2.0","id":"1","method":"ping"}' \
+        | grep "^data:" | cut -c7- | jq
+
+  list-resources:
+   desc: List all resources exposed by the MCP server
+   cmd: |
+     curl -s -X POST "http://localhost:3001/mcp" \
+       -H "Content-Type: application/json" \
+       -H "Accept: application/json, text/event-stream" \
+       -d '{"jsonrpc":"2.0","id":"2","method":"resources/list"}' \
+       | grep "^data:" | cut -c7- | jq
+
+  list-tools:
+   desc: List all tools exposed by the MCP server
+   cmd: |
+     curl -s -X POST "http://localhost:3001/mcp" \
+       -H "Content-Type: application/json" \
+       -H "Accept: application/json, text/event-stream" \
+       -d '{"jsonrpc":"2.0","id":"2","method":"tools/list"}' \
+       | grep "^data:" | cut -c7- | jq
+
+  list-prompts:
+    desc: List all prompts exposed by the MCP server
+    cmd: |
+      curl -s -X POST "http://localhost:3001/mcp" \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json, text/event-stream" \
+        -d '{"jsonrpc":"2.0","id":"1","method":"prompts/list"}' \
+        | grep "^data:" | cut -c7- | jq
+  
+  run:
+    desc: Start the mcp-app server
+    cmd: npm run build >&2 && node dist/main.js --stdio
+
+  
+
